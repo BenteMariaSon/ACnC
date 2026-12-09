@@ -35,7 +35,7 @@ class KernelPLS(BaseEstimator, ClassifierMixin, TransformerMixin):
         - kernel (str, optional): which kernel type to use, currently implementations: "rbf" or "poly", defaults to "rbf"
         - kernel_param (array, optional): The parameter setting for kernel calculation (degree when kernel="polynomial" and sigma when kernel="RBF"), defaults to 1 for sigma if kernel="RBF" and 2 for degree if kernel="polynomial"  
         - n_components (int, optional): The number of Latent Variables to use (defaults to 5)
-        - classification (bool, optional): Set to true when doing classification, can only do binary classification and classes must be encoded as -1 and 1
+        - classification (bool, optional): Set to true when doing classification, can only do binary classification and classes must be encoded as -1 and 1 (if encoded as 0 and 1 this function will automatically transform it to -1 and 1)
         
     Attributes:
         - X_fit: The X data used to fit the model
@@ -101,8 +101,10 @@ class KernelPLS(BaseEstimator, ClassifierMixin, TransformerMixin):
         # check classes
         if self.classification:
             self.classes_ = np.unique(y)
-            if not np.array_equal(np.sort(self.classes_), np.array([-1, 1])):
-                raise ValueError("KernelPLSDA_CV expects binary classes encoded as -1 and +1.")
+            if np.array_equal(np.sort(self.classes_), np.array([0, 1])):
+                y[y==0] = -1
+            elif not np.array_equal(np.sort(self.classes_), np.array([-1, 1])):
+                raise ValueError("KernelPLSDA_CV expects binary classes encoded as -1 and +1 (or as 0 and 1, in which case it will transform it to -1 and 1).")
         
         # fit the model
         self.model = PLSRegression(n_components=self.n_components, scale=False)
