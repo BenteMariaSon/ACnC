@@ -230,11 +230,12 @@ class KernelPLS_CV(BaseEstimator, ClassifierMixin, TransformerMixin):
             raise ValueError("kernel must be either 'rbf' or 'poly'.")
 
 
-    def fit(self, X, y, print_results=False):
+    def fit(self, X, y, groups=None, print_results=False):
         """Fit the kernel PLS model with given X and y data and optimal number of LVs / kernel parameter
         Args:
             - X (ndarray): Data matrix of shape (n_samples, n_features)
             - y (ndarray): Data matrix of shape (n_samples,)
+            - groups (ndarray): Data matrix containing the sample grouping (n_samples,), only used in combination with a groupwise CV_scheme
             - print_results (bool, optional): Whether to print the found number of LVS and best kernel parameter. Defaults to False
         """
         
@@ -252,7 +253,7 @@ class KernelPLS_CV(BaseEstimator, ClassifierMixin, TransformerMixin):
             # Try all possible number of latent variables 
             for nComp in range(1, self.max_LV+1):
                 inner_score = []
-                for innerTrainIdx, innerTestIdx in self.CV_scheme.split(X, y):
+                for innerTrainIdx, innerTestIdx in self.CV_scheme.split(X, y, groups=groups):
                     # Fit the model 
                     kernelPLS = KernelPLS(kernel=self.kernel, kernel_param=Kprm, n_components=nComp, classification=self.classification)
                     kernelPLS.fit(X[innerTrainIdx,:], y[innerTrainIdx])
