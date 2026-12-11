@@ -241,7 +241,7 @@ class KernelPLS_CV(BaseEstimator, ClassifierMixin, TransformerMixin):
         
         # Check if the inputted max_LV does not exceed mathematical limitations. 
         self.max_LV = min(self.max_LV, X.shape[0], X.shape[1])
-        for train_idx, _ in self.CV_scheme.split(X, y): # ensure the number of LVs is never larger than the number of samples in training data. 
+        for train_idx, _ in self.CV_scheme.split(X, y, groups=groups): # ensure the number of LVs is never larger than the number of samples in training data. 
             self.max_LV = min(self.max_LV, X.shape[1], len(train_idx))
     
         # Initialize the loop
